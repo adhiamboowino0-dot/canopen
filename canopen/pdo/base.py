@@ -172,16 +172,19 @@ class PdoMaps(Mapping[int, 'PdoMap']):
                 self.maps[map_no + 1] = new_map
 
     def __getitem__(self, key: int) -> PdoMap:
-        try:
-            return self.maps[key]
-        except KeyError:
-            with contextlib.suppress(KeyError):
-                return self.maps[key + 1 - self.map_offset]
-            with contextlib.suppress(KeyError):
-                return self.maps[key + 1 - self.com_offset]
-            raise
-
-    def __iter__(self) -> Iterator[int]:
+        if isinstance(key, int):
+            if 1 <= key <= 512:
+                idx = key
+            elif self.map_offset <= key <= self.map_offset + 0x1FF:
+                idx = key - self.map_offset + 1
+            elif self.com_offset <= key <= self.com_offset + 0x1FF:
+                idx = key - self.com_offset + 1
+            else:
+                raise KeyError(key)
+            return self.maps[idx]
+        return self.maps[key]
+    
+def __iter__(self) -> Iterator[int]:
         return iter(self.maps)
 
     def __len__(self) -> int:
